@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Forecast App</title>
+  <style>
+    body {
+      background: url('https://images.unsplash.com/photo-1501973801540-537f08ccae7b?auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      transition: background 1s ease-in-out;
+    }
+    .container {
+      background: rgba(0, 0, 0, 0.6);
+      margin: 100px auto;
+      padding: 40px;
+      border-radius: 20px;
+      width: 350px;
+    }
+    input {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      width: 65%;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 10px;
+      background-color: #00aaff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0077cc;
+    }
+    #weather-info {
+      margin-top: 20px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤️ Weather Forecast</h1>
+    <p id="date-time"></p>
+    <div class="search">
+      <input type="text" id="city" placeholder="Enter city name..." />
+      <button onclick="getWeather()">Search</button>
+    </div>
+    <div id="weather-info"></div>
+  </div>
+
+  <script>
+    const apiKey = "303eb9e7127d11f5c781a75f11cb9339"; // Replace with your actual OpenWeather API key
+
+    function showDateTime() {
+      const now = new Date();
+      const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+      document.getElementById("date-time").textContent = now.toLocaleDateString("en-US", options);
+    }
+    showDateTime();
+
+    async function getWeather() {
+      const city = document.getElementById("city").value;
+      if (!city) return alert("Please enter a city name!");
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.cod === "404" || data.cod === 404) {
+          document.getElementById("weather-info").innerHTML = `<p>❌ City not found!</p>`;
+          return;
+        }
+
+        document.getElementById("weather-info").innerHTML = `
+          <h2>${data.name}, ${data.sys.country}</h2>
+          <p>🌡️ Temperature: ${data.main.temp}°C</p>
+          <p>💧 Humidity: ${data.main.humidity}%</p>
+          <p>🌬️ Wind Speed: ${data.wind.speed} m/s</p>
+          <p>☁️ Condition: ${data.weather[0].description}</p>
+        `;
+
+        changeBackground(data.weather[0].main.toLowerCase());
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+
+    function changeBackground(condition) {
+      let imageUrl = "";
+      if (condition.includes("clear")) {
+        imageUrl = "https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1350&q=80";
+      } else if (condition.includes("cloud")) {
+        imageUrl = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1350&q=80";
+      } else if (condition.includes("rain")) {
+        imageUrl = "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1350&q=80";
+      } else if (condition.includes("snow")) {
+        imageUrl = "https://images.unsplash.com/photo-1608889175151-8f58c3b0a9ee?auto=format&fit=crop&w=1350&q=80";
+      } else if (condition.includes("thunder")) {
+        imageUrl = "https://images.unsplash.com/photo-1504386106331-3e4e71712b38?auto=format&fit=crop&w=1350&q=80";
+      } else {
+        imageUrl = "https://images.unsplash.com/photo-1501973801540-537f08ccae7b?auto=format&fit=crop&w=1350&q=80";
+      }
+      document.body.style.backgroundImage = `url('${imageUrl}')`;
+    }
+  </script>
+</body>
+</html>
+
